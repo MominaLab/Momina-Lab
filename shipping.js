@@ -10,7 +10,7 @@ function quote(cfg,items,products,method,province){
  const z=ZONES.find(x=>x[0]===province);if(!z||!cfg||!cfg.enabled)return null;
  const g=items.reduce((t,i)=>t+((products.find(p=>p.id===i.id)||{}).grams||cfg.defaultGrams)*i.qty,cfg.packagingGrams);
  const row=[...cfg.rates].sort((a,b)=>a.maxGrams-b.maxGrams).find(r=>g<=r.maxGrams);
- return row&&row[method]?row[method][z[1]]:null;
+ return row&&row[method]?row[method][z[1]]+(Number(cfg.margin)||0):null;
 }
 const api={ZONES,METHODS,quote};
 if(typeof module!=='undefined')module.exports=api;else root.SHIP=api;
