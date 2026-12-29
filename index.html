@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momina Lab</title>
+<meta name="description" content="Figuras articuladas, fidgets, juegos y personalizados impresos en 3D.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Titan+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="media/gato.png">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="topbar"><p id="announce" hidden></p><div id="social" class="social"></div></div>
+<header class="head">
+  <button class="ib only-m" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"></button>
+  <a href="#/" class="brand" aria-label="Momina Lab, inicio"><img src="media/gato.png" alt="" class="brand-cat"><img src="media/wordmark.png" alt="Momina Lab" class="brand-word"></a>
+  <div id="navscrim" class="navscrim" data-navclose></div>
+  <nav id="nav" aria-label="Principal"><div class="nh"><b>Menú</b><button type="button" class="ib" id="navClose" data-navclose aria-label="Cerrar menú"></button></div><a href="#/catalogo">Catálogo</a><a href="#/personalizados">Personalizados</a><a href="#/como-comprar">Cómo comprar</a><a href="#/fabricacion">Cómo fabricamos</a><a href="#/contacto">Contacto</a><div class="nf" id="navContacts"></div></nav>
+  <form id="search" role="search"><label class="sr" for="q">Buscar productos</label><input id="q" type="search" placeholder="Buscar" autocomplete="off"><button class="ib" aria-label="Buscar" id="searchBtn"></button></form>
+  <button class="ib cartbtn" id="cartBtn"></button>
+</header>
+<main id="main" tabindex="-1"><p class="loading">Cargando la tienda…</p></main>
+<footer id="footer"></footer>
+<aside id="cart" class="drawer" aria-label="Carrito" role="dialog" aria-modal="true" hidden></aside>
+<div id="scrim" class="scrim" hidden></div>
+<div id="zoom" class="zoom" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="loading">Activá JavaScript para ver la tienda.</p></noscript>
+<script src="catalog.js"></script>
+<script src="shipping.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
