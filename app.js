@@ -26,6 +26,15 @@ function card(p){const off=av(p)==='agotado',buy=p.variants.length&&!off,needs=p
  <div class="quick">${!p.variants.length?`<a class="btn o" href="#/producto/${p.slug}">Ver detalle</a>`:`<button class="btn o" data-add="${p.id}" ${buy?'':'disabled'}>${off?'Agotado':needs?'Elegir opciones':'Agregar al carrito'}</button>`}</div></article>`}
 
 /* ---------- páginas ---------- */
+// Edición especial: se muestra mientras exista un producto con la etiqueta "promo" y no esté agotado.
+const promo=()=>products.find(p=>p.tags.includes('promo')&&av(p)!=='agotado');
+const PROMO_NOTE='Por Correo Argentino puede no llegar antes del 1 de enero. Si lo necesitás antes, escribinos para coordinar la entrega.';
+function promoBanner(){const p=promo();if(!p)return'';
+ return`<section class="ny" aria-labelledby="nyt"><div class="ny-t"><p class="ny-tag">Por tiempo limitado</p><h2 id="nyt">${esc(p.name)}</h2><p>Encendelo para recibir el año: el mensaje, las copas y los fuegos artificiales aparecen con la luz.</p>
+ <div class="ny-buy">${p.variants.map((v,i)=>`<button data-promo="${i}"><span>${esc(v.name)}</span><b>${money(v.price)}</b><small>Agregar al carrito</small></button>`).join('')}</div>
+ <a class="link" href="#/producto/${p.slug}">Ver fotos y detalles</a><p class="ny-note">${PROMO_NOTE} <a class="link" href="#/contacto">Contacto</a></p></div>
+ <div class="ny-ph">${p.images.slice(0,2).map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)}, vista ${i+1}">`).join('')}</div></section>`}
+
 const HERO=[['helice-voladora','video'],['dragon-cherry-blossom','img'],['pulpo-giratorio','video'],['serpiente-flexy','img'],['cono-espiralado','video'],['fidget-4-en-1','video'],['gato-flexy','img'],['llavero-nombre','img']];
 const heroList=()=>HERO.map(([slug,t])=>{const p=products.find(x=>x.slug===slug);if(!p)return null;const video=t==='video'&&p.videos[0];return p.images[0]||video?{p,video,thumb:p.images[0],poster:slug==='helice-voladora'?p.images[p.images.length-1]:p.images[0]}:null}).filter(Boolean);
 function heroStage(i){const h=heroList()[i],s=$('#hstage');if(!h)return;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,9 +45,9 @@ function heroStage(i){const h=heroList()[i],s=$('#hstage');if(!h)return;const st
  const v=$('video',s);if(v){v.muted=true;if(!still)v.play().catch(()=>{})}}
 function home(){
  const f=featured().filter(p=>p.slug!=='ajedrez-minecraft'&&!p.tags.includes('nuevo')).slice(0,5),
- chess=products.find(p=>p.slug==='ajedrez-minecraft'&&p.videos.length),news=products.filter(p=>p.tags.includes('nuevo')),n=news[0];
+ chess=products.find(p=>p.slug==='ajedrez-minecraft'&&p.videos.length),news=products.filter(p=>p.tags.includes('nuevo')&&!p.tags.includes('promo')),n=news[0];
  const catImg=c=>(products.find(p=>p.category===c&&p.images.length)||{images:['media/gato.png']}).images[0];
- return`
+ return`${promoBanner()}
 <section class="hero"><div class="hero-t"><div><h1>Cosas que no vas a poder dejar de tocar</h1><p>Figuras que se doblan, fidgets que giran, juegos y nombres en relieve. Impresos en 3D, pieza por pieza, en Momina Lab.</p>
 <div class="acts"><a class="btn y" href="#/catalogo">Explorar el catálogo</a><a class="link" href="#/personalizados">Pedir algo con tu nombre</a></div></div><div class="strata" aria-hidden="true"></div></div>
 <figure class="hero-v"><div id="hstage"></div><figcaption id="hcap"></figcaption></figure></section>
@@ -126,7 +135,7 @@ function product(slug){const p=products.find(x=>x.slug===slug);if(!p)return notF
 <div class="buy"><div><h1>${esc(p.name)}</h1><p class="sub">Código ${p.id}</p></div><div id="pprice">${priceHTML(p,sel.v)}</div>
 <p>${p.description?esc(p.description):'<span class="pending">Descripción pendiente de completar.</span>'}</p>
 <p><b>${p.stock>0?`${p.stock} en stock`:AV[av(p)]}</b></p>
-${radios('Opción','v',p.variants.length>1?p.variants:[])}${p.category==='Personalizados'?'':radios('Color','color',p.colors)}${radios('Tamaño','size',p.sizes)}
+${p.tags.includes('promo')?`<p class="note">${PROMO_NOTE}</p>`:''}${radios('Opción','v',p.variants.length>1?p.variants:[])}${p.category==='Personalizados'?'':radios('Color','color',p.colors)}${radios('Tamaño','size',p.sizes)}
 ${p.category==='Personalizados'&&p.variants.length?`<a class="btn" href="#/personalizados">Elegir nombre y colores</a>`:p.variants.length?`<div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Restar uno">−</button><output id="qty">1</output><button data-q="1" aria-label="Sumar uno">+</button></div><button class="btn" id="addBtn" ${off?'disabled':''}>${icon('bag')}${off?'Agotado':'Agregar al carrito'}</button></div>`:`<a class="btn" href="#/contacto">Consultar precio</a>`}
 <div>${S.showPrintData&&(p.grams||p.time)?`<div class="spec">${p.time?`<div><b>${esc(p.time)}</b>de impresión</div>`:''}${p.grams?`<div><b>${String(p.grams).replace('.',',')} g</b>de filamento</div>`:''}</div>`:''}
 <details open><summary>Fabricación</summary><p>${esc(S.fabrication)||'<span class="pending">Pendiente de completar.</span>'}</p></details>
@@ -235,6 +244,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,.scrim,
  if(t.id==='cartBtn')openCart();
  if(t.id==='menuBtn')menu(true);
  if('hero'in t.dataset){heroStage(+t.dataset.hero);if($('.hero-v').getBoundingClientRect().top<0)$('.hero-v').scrollIntoView({block:'center'})}
+ if(t.dataset.promo){const p=promo(),v=p.variants[+t.dataset.promo];add({id:p.id,variant:v.name,color:'',size:'',note:'',qty:1});return}
  if(t.dataset.add){const p=products.find(x=>x.id===t.dataset.add);if(p.category==='Personalizados')location.hash='#/personalizados';else if(p.colors.length>1||p.sizes.length>1||p.variants.length>1)location.hash='#/producto/'+p.slug;else add({id:p.id,variant:p.variants[0].name,color:p.colors[0]||'',size:p.sizes[0]||'',note:'',qty:1})}
  if(t.hasAttribute('data-pause')){const v=$('.hero-v video');v.paused?v.play():v.pause();t.textContent=v.paused?'Reproducir video':'Pausar video';setTimeout(()=>t.textContent=v.paused?'Reproducir video':'Pausar video',100)}
  if('cat'in t.dataset){F.cat=t.dataset.cat;$$('[data-cat]').forEach(c=>c.setAttribute('aria-pressed',c===t));results()}
@@ -263,7 +273,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('#cart').hidden
 document.addEventListener('mouseover',e=>{const a=e.target.closest('[data-img]');if(a)$('#catImg').src=a.dataset.img});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.img)$('#catImg').src=e.target.dataset.img});
 
-if(S.announcement.enabled&&S.announcement.text){const a=$('#announce');a.textContent=S.announcement.text;a.hidden=false}
+if(promo()){const a=$('#announce');a.innerHTML=`<a href="#/producto/${promo().slug}">Nuevo: ${esc(promo().name)}, por tiempo limitado</a>`;a.hidden=false}
+ else if(S.announcement.enabled&&S.announcement.text){const a=$('#announce');a.textContent=S.announcement.text;a.hidden=false}
 $('#social').innerHTML=channels().map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="${c.k}: ${esc(c.label)}">${icon(c.i)}<span>${esc(c.label)}</span></a>`).join('');
 $('#menuBtn').innerHTML=icon('menu');$('#navClose').innerHTML=icon('x');$('#navContacts').innerHTML=contactLinks().map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${icon(k.toLowerCase())}${k}</a>`).join('');$('#searchBtn').innerHTML=icon('search');badge();
 $('#footer').innerHTML=`<div class="f"><div><img src="media/logo-blanco.png" alt="Momina Lab"></div><div><h3>Tienda</h3>${CATS.map(c=>`<a href="#/catalogo?cat=${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</div>

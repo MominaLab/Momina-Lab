@@ -280,3 +280,19 @@ details p{margin-top:10px}
 .shots img{width:100%;height:auto}.shots figcaption{margin-top:8px;font-weight:600}
 .samples>p{margin-top:18px}
 @media(max-width:600px){.swatches{grid-template-columns:repeat(2,1fr)}.shots{grid-template-columns:minmax(0,1fr)}}
+
+/* edición de Año Nuevo */
+#announce a{color:var(--yellow);font-weight:700}
+.ny{background:#000;color:#fff;margin:0;padding:clamp(28px,4vw,56px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:center;border-bottom:4px solid var(--yellow)}
+.ny-t{display:grid;gap:16px;justify-items:start}
+.ny-tag{background:var(--yellow);color:var(--ink);font-weight:700;padding:5px 12px}
+.ny h2{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.02;color:var(--yellow)}
+.ny-buy{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.ny-buy button{flex:1 1 170px;display:grid;gap:2px;text-align:left;padding:14px 16px;background:none;border:2px solid var(--yellow);color:#fff}
+.ny-buy button:last-child{background:var(--yellow);color:var(--ink)}
+.ny-buy b{font:800 1.8rem/1.2 Mont,sans-serif}.ny-buy small{text-decoration:underline}
+.ny .link{color:#fff}.ny-note{font-size:.9rem;color:#c9cfd3}
+.ny-ph{display:grid;grid-template-columns:4fr 3fr;gap:8px;align-items:center}
+.ny-ph img{width:100%;height:clamp(260px,34vw,480px);object-fit:cover}
+@media(max-width:1000px){.ny{grid-template-columns:minmax(0,1fr)}.ny-ph{order:-1}.ny-ph img{height:clamp(220px,52vw,420px)}}
+.ny-ph img{object-fit:contain}
