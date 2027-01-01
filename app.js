@@ -10,7 +10,10 @@ const av=p=>p.stock===0?'agotado':p.availability;
 const price=p=>p.variants.length?Math.min(...p.variants.map(v=>v.price)):null;
 const priceHTML=(p,v)=>{const n=v?v.price:price(p);if(n==null)return'<span class="price">Precio a confirmar</span>';return`<span class="price">${p.oldPrice>n?`<s class="old">${money(p.oldPrice)}</s>`:''}${money(n)}</span>`};
 const featured=()=>products.filter(p=>p.tags.includes('destacado'));
-const CATS=[...new Set(products.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,'es'));
+const CATS=[...new Set(products.map(p=>p.category))].sort((a,b)=>(b==='Kits')-(a==='Kits')||a.localeCompare(b,'es'));
+// Kits: el precio tachado es la suma de sus productos comprados por separado.
+const parts=k=>(k.includes||[]).map(s=>products.find(p=>p.slug===s)).filter(Boolean);
+products.filter(p=>p.includes).forEach(k=>{const l=parts(k),sum=l.reduce((t,p)=>t+(p.variants.length?Math.min(...p.variants.map(v=>v.price)):0),0),n=k.variants[0]?.price;k.oldPrice=l.length===k.includes.length&&sum>n?sum:null});
 const contactLinks=()=>{const c=S.contact,o=[];
  if(c.whatsapp)o.push(['WhatsApp','https://wa.me/'+c.whatsapp.replace(/\D/g,''),c.whatsapp]);
  if(c.instagram)o.push(['Instagram','https://instagram.com/'+encodeURIComponent(c.instagram.replace('@','')),'@'+c.instagram.replace('@','')]);
@@ -28,11 +31,16 @@ function card(p){const off=av(p)==='agotado',buy=p.variants.length&&!off,needs=p
 /* ---------- páginas ---------- */
 // Edición especial: se muestra mientras exista un producto con la etiqueta "promo" y no esté agotado.
 const promo=()=>products.find(p=>p.tags.includes('promo')&&av(p)!=='agotado');
-const PROMO_NOTE='Por Correo Argentino puede no llegar antes del 1 de enero. Si lo necesitás antes, escribinos para coordinar la entrega.';
+const kitList=k=>`<ul class="kit-list">${parts(k).map(p=>`<li><a href="#/producto/${p.slug}">${p.images[0]?`<img src="${esc(p.images[0])}" alt="" loading="lazy">`:''}<span>${esc(p.name)}</span></a><b>${money(price(p))}</b></li>`).join('')}</ul>`;
+const kitSaving=k=>k.oldPrice?`<p class="kit-save">Por separado <s>${money(k.oldPrice)}</s>. Ahorrás <b>${money(k.oldPrice-price(k))}</b></p>`:'';
+function kitsSection(){const kits=products.filter(p=>p.includes&&p.variants.length&&av(p)!=='agotado');if(!kits.length)return'';
+ return`<section class="kits" id="kits" aria-labelledby="kt"><div class="row"><h2 id="kt">Kits: la diversión viene en combo</h2><a class="link" href="#/catalogo?cat=Kits">Ver los kits</a></div>
+ ${kits.map(k=>`<article class="kit"><a class="kit-ph" href="#/producto/${k.slug}"><img src="${esc(k.images[0])}" alt="${esc(k.name)}" loading="lazy"></a><div><h3>${esc(k.name)}</h3><p>${esc(k.description)}</p>${kitList(k)}
+ <p class="kit-price">${money(price(k))}</p>${kitSaving(k)}<div class="acts"><button class="btn" data-add="${k.id}">${icon('bag')}Agregar el kit</button>${k.videos.length?`<a class="link" href="#/producto/${k.slug}">Ver el video</a>`:''}</div></div></article>`).join('')}</section>`}
 function promoBanner(){const p=promo();if(!p)return'';
  return`<section class="ny" aria-labelledby="nyt"><div class="ny-t"><p class="ny-tag">Por tiempo limitado</p><h2 id="nyt">${esc(p.name)}</h2><p>Encendelo para recibir el año: el mensaje, las copas y los fuegos artificiales aparecen con la luz.</p>
  <div class="ny-buy">${p.variants.map((v,i)=>`<button data-promo="${i}"><span>${esc(v.name)}</span><b>${money(v.price)}</b><small>Agregar al carrito</small></button>`).join('')}</div>
- <a class="link" href="#/producto/${p.slug}">Ver fotos y detalles</a><p class="ny-note">${PROMO_NOTE} <a class="link" href="#/contacto">Contacto</a></p></div>
+ <a class="link" href="#/producto/${p.slug}">Ver fotos y detalles</a></div>
  <div class="ny-ph">${p.images.slice(0,2).map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)}, vista ${i+1}">`).join('')}</div></section>`}
 
 const HERO=[['helice-voladora','video'],['dragon-cherry-blossom','img'],['pulpo-giratorio','video'],['serpiente-flexy','img'],['cono-espiralado','video'],['fidget-4-en-1','video'],['gato-flexy','img'],['llavero-nombre','img']];
@@ -44,7 +52,7 @@ function heroStage(i){const h=heroList()[i],s=$('#hstage');if(!h)return;const st
  $$('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hero===i));
  const v=$('video',s);if(v){v.muted=true;if(!still)v.play().catch(()=>{})}}
 function home(){
- const f=featured().filter(p=>p.slug!=='ajedrez-minecraft'&&!p.tags.includes('nuevo')).slice(0,5),
+ const f=featured().filter(p=>!p.includes&&p.slug!=='ajedrez-minecraft'&&!p.tags.includes('nuevo')).slice(0,5),
  chess=products.find(p=>p.slug==='ajedrez-minecraft'&&p.videos.length),news=products.filter(p=>p.tags.includes('nuevo')&&!p.tags.includes('promo')),n=news[0];
  const catImg=c=>(products.find(p=>p.category===c&&p.images.length)||{images:['media/gato.png']}).images[0];
  return`${promoBanner()}
@@ -52,6 +60,7 @@ function home(){
 <div class="acts"><a class="btn y" href="#/catalogo">Explorar el catálogo</a><a class="link" href="#/personalizados">Pedir algo con tu nombre</a></div></div><div class="strata" aria-hidden="true"></div></div>
 <figure class="hero-v"><div id="hstage"></div><figcaption id="hcap"></figcaption></figure></section>
 <div class="minis" role="group" aria-label="Elegí qué ver en la portada">${heroList().map((h,i)=>`<button data-hero="${i}" aria-pressed="false"><img src="${esc(h.thumb)}" alt=""><span>${esc(h.p.name)}</span></button>`).join('')}</div>
+${kitsSection()}
 <section><div class="row"><h2>Para empezar a jugar</h2><a class="link" href="#/catalogo">Ver los ${products.length} productos</a></div><div class="feat">${f.map(card).join('')}</div></section>
 <section class="cats"><div><div class="row"><h2>Elegí por tipo</h2></div><ul>${CATS.map(c=>`<li><a href="#/catalogo?cat=${encodeURIComponent(c)}" data-img="${esc(catImg(c))}">${esc(c)}<span>${(k=>k===1?'1 producto':k+' productos')(products.filter(p=>p.category===c).length)}</span></a></li>`).join('')}</ul></div><div class="cats-img"><img id="catImg" src="${esc(catImg(CATS[0]))}" alt=""></div></section>
 ${n?`<section class="news">${n.images[0]?`<img src="${esc(n.images[0])}" alt="${esc(n.name)}" loading="lazy">`:''}<div><h2>Recién salido: ${esc(n.name)}</h2><p>${esc(n.description)}</p><p>${priceHTML(n)}</p><a class="btn y" href="#/producto/${n.slug}">Ver producto</a></div></section>`:''}
@@ -135,7 +144,7 @@ function product(slug){const p=products.find(x=>x.slug===slug);if(!p)return notF
 <div class="buy"><div><h1>${esc(p.name)}</h1><p class="sub">Código ${p.id}</p></div><div id="pprice">${priceHTML(p,sel.v)}</div>
 <p>${p.description?esc(p.description):'<span class="pending">Descripción pendiente de completar.</span>'}</p>
 <p><b>${p.stock>0?`${p.stock} en stock`:AV[av(p)]}</b></p>
-${p.tags.includes('promo')?`<p class="note">${PROMO_NOTE}</p>`:''}${radios('Opción','v',p.variants.length>1?p.variants:[])}${p.category==='Personalizados'?'':radios('Color','color',p.colors)}${radios('Tamaño','size',p.sizes)}
+${p.includes?`${kitSaving(p)}<div><h2 class="kit-h">Qué trae</h2>${kitList(p)}</div>`:''}${radios('Opción','v',p.variants.length>1?p.variants:[])}${p.category==='Personalizados'?'':radios('Color','color',p.colors)}${radios('Tamaño','size',p.sizes)}
 ${p.category==='Personalizados'&&p.variants.length?`<a class="btn" href="#/personalizados">Elegir nombre y colores</a>`:p.variants.length?`<div class="buyrow"><div class="qty"><button data-q="-1" aria-label="Restar uno">−</button><output id="qty">1</output><button data-q="1" aria-label="Sumar uno">+</button></div><button class="btn" id="addBtn" ${off?'disabled':''}>${icon('bag')}${off?'Agotado':'Agregar al carrito'}</button></div>`:`<a class="btn" href="#/contacto">Consultar precio</a>`}
 <div>${S.showPrintData&&(p.grams||p.time)?`<div class="spec">${p.time?`<div><b>${esc(p.time)}</b>de impresión</div>`:''}${p.grams?`<div><b>${String(p.grams).replace('.',',')} g</b>de filamento</div>`:''}</div>`:''}
 <details open><summary>Fabricación</summary><p>${esc(S.fabrication)||'<span class="pending">Pendiente de completar.</span>'}</p></details>
